@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Starry Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="scene">
+      <div class="sky">
+        <div class="stars stars--small"></div>
+        <div class="stars stars--medium"></div>
+        <div class="stars stars--large"></div>
+      </div>
+      <div class="mountains">
+        <div class="range range--back"></div>
+        <div class="range range--mid"></div>
+        <div class="range range--front"></div>
+      </div>
+      <section class="card">
+        <header class="card__header">
+          <h1>Login</h1>
+        </header>
+        <form class="form">
+          <label class="field">
+            <span>Username</span>
+            <div class="field__input">
+              <i class="icon icon--user" aria-hidden="true"></i>
+              <input type="text" name="username" placeholder="Username" />
+            </div>
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <div class="field__input">
+              <i class="icon icon--lock" aria-hidden="true"></i>
+              <input
+                type="password"
+                name="password"
+                placeholder="Password"
+              />
+            </div>
+          </label>
+          <div class="form__meta">
+            <label class="remember">
+              <input type="checkbox" />
+              <span>Remember me</span>
+            </label>
+            <a class="link" href="#">Forgot password?</a>
+          </div>
+          <button class="button button--primary" type="submit">Login</button>
+          <div class="divider">
+            <span>or</span>
+          </div>
+          <button class="button button--google" type="button" data-google-auth>
+            <svg
+              class="google-icon"
+              viewBox="0 0 48 48"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                fill="#EA4335"
+                d="M24 9.5c3.54 0 6 1.54 7.38 2.83l5.4-5.4C33.64 3.36 29.27 1 24 1 14.73 1 6.84 6.64 3.55 14.42l6.82 5.29C12 13.09 17.41 9.5 24 9.5Z"
+              />
+              <path
+                fill="#34A853"
+                d="M46.5 24.5c0-1.64-.15-3.21-.42-4.75H24v9h12.7c-.55 2.84-2.2 5.24-4.63 6.86l7.15 5.54C43.98 37.26 46.5 31.35 46.5 24.5Z"
+              />
+              <path
+                fill="#4A90E2"
+                d="M10.37 28.71c-.48-1.44-.75-2.97-.75-4.55s.27-3.11.75-4.55l-6.82-5.29C1.61 17.07 0.5 20.39 0.5 24s1.11 6.93 3.05 9.68l6.82-5.29Z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M24 46.5c6.48 0 11.92-2.14 15.89-5.83l-7.15-5.54c-2 1.35-4.56 2.17-7.74 2.17-5.99 0-11.07-4.05-12.89-9.46l-6.82 5.29C6.84 41.36 14.73 46.5 24 46.5Z"
+              />
+            </svg>
+            Continue with Google
+          </button>
+        </form>
+        <footer class="card__footer">
+          <span>Don't have an account?</span>
+          <a class="link" href="#">Register</a>
+        </footer>
+        <div class="toast" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script>
+      const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_AUTH_DOMAIN",
+        projectId: "YOUR_PROJECT_ID",
+        appId: "YOUR_APP_ID",
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const provider = new firebase.auth.GoogleAuthProvider();
+
+      const googleButton = document.querySelector("[data-google-auth]");
+      const toast = document.querySelector(".toast");
+
+      const showToast = (message, state = "info") => {
+        toast.textContent = message;
+        toast.dataset.state = state;
+        toast.classList.add("toast--visible");
+        clearTimeout(showToast.timeout);
+        showToast.timeout = setTimeout(() => {
+          toast.classList.remove("toast--visible");
+        }, 2800);
+      };
+
+      googleButton?.addEventListener("click", async () => {
+        if (googleButton.disabled) {
+          return;
+        }
+
+        googleButton.disabled = true;
+        googleButton.classList.add("button--loading");
+        showToast("Opening Google sign-in…");
+
+        try {
+          const result = await auth.signInWithPopup(provider);
+          const user = result.user;
+          showToast(`Welcome back, ${user.displayName}!`, "success");
+        } catch (error) {
+          console.error(error);
+          showToast("Google authentication failed", "error");
+        } finally {
+          googleButton.disabled = false;
+          googleButton.classList.remove("button--loading");
+        }
+      });
+    </script>
+  </body>
+</html>
+
